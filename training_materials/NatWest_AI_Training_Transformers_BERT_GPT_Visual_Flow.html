@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NatWest AI Training · Transformers and LLMs: The End-to-End Visual Flow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#121212;--paper:#f7f7f5;--card:#fff;--line:#d9d9d6;--soft:#eeeeeb;--mute:#6b6b68;--grey:#45453f;--acc:#0b6e66;--accbg:#e3f1ef;--dec:#3b4fa0;--decbg:#e8ebf7;--ok:#1d6b3a;--okbg:#e5f2e9;--bad:#a12a2a;--badbg:#f7e6e6;--amber:#8a5a00;--amberbg:#fbf1dc}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:'IBM Plex Sans',Arial,sans-serif;font-size:17px;line-height:1.5}
+code,pre,.mono{font-family:'IBM Plex Mono',Consolas,monospace}
+code{font-size:.9em;background:var(--soft);padding:1px 6px;border-radius:4px}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #6b9bd2;outline-offset:2px}
+.top{position:sticky;top:0;z-index:20;background:var(--ink);color:#fafafa;display:flex;align-items:center;gap:16px;padding:10px 24px}
+.top .brand{font-weight:700;white-space:nowrap}
+.top nav{display:flex;gap:4px;flex:1;overflow-x:auto;scrollbar-width:none}
+.top nav a{color:#cfcfcf;text-decoration:none;padding:6px 12px;border-radius:6px;display:flex;flex-direction:column;align-items:center;line-height:1.2;white-space:nowrap}
+.top nav a small{font-size:11px;color:#8f8f8f}
+.top nav a.on,.top nav a:hover{background:#2b2b2b;color:#fff}
+.wrap{max-width:1180px;margin:0 auto;padding:32px 24px 80px}
+.hero{display:grid;grid-template-columns:1.3fr 1fr;gap:32px;align-items:start;margin-bottom:24px}
+.hero h1{font-size:44px;line-height:1.1;margin:0 0 12px}
+.hero p{color:var(--grey);font-size:19px;margin:0 0 16px}
+.agenda{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.agenda table{border-collapse:collapse;width:100%;font-size:15px}
+.agenda td{padding:6px 4px;border-bottom:1px solid var(--soft)}
+.agenda td:first-child{white-space:nowrap;font-weight:600;padding-right:12px}
+.agenda th{text-align:left;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--mute);padding:0 4px 8px;border-bottom:2px solid var(--ink)}
+.mod{margin:56px 0 0}
+.mh{display:flex;gap:20px;align-items:center;background:var(--ink);color:#fafafa;border-radius:16px;padding:22px 26px;margin-bottom:20px}
+.mnum{width:56px;height:56px;border-radius:50%;background:#fafafa;color:var(--ink);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:22px;flex:none}
+.mh h2{margin:0;font-size:28px;line-height:1.2}
+.mh p{margin:4px 0 0;color:#cfcfcf}
+.mh.enc{background:var(--acc)} .mh.enc .mnum{color:var(--acc)}
+.mh.dec{background:var(--dec)} .mh.dec .mnum{color:var(--dec)}
+.frame{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px 32px;margin:18px 0}
+.kick{font-size:13px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--acc)}
+.kick.d{color:var(--dec)}
+.frame h3{font-size:26px;line-height:1.2;margin:6px 0 4px}
+.take{color:var(--grey);margin:0 0 22px;font-size:18px}
+.note{display:flex;gap:12px;align-items:baseline;border-radius:10px;padding:12px 16px;margin-top:20px;font-size:16px}
+.note b{white-space:nowrap;font-size:13px;letter-spacing:1px;text-transform:uppercase}
+.note.cue{background:var(--amberbg)} .note.cue b{color:var(--amber)}
+.note.tip{background:var(--accbg)} .note.tip b{color:var(--acc)}
+.note.dn{background:var(--decbg)} .note.dn b{color:var(--dec)}
+/* flow */
+.flow{display:flex;align-items:stretch;flex-wrap:wrap;gap:14px 0;margin:4px 0 8px}
+.step{flex:1 1 130px;min-width:120px;background:var(--card);border:2px solid var(--ink);border-radius:12px;padding:16px 12px 12px;display:flex;flex-direction:column;gap:4px;position:relative;transition:all .25s}
+.step .n{position:absolute;top:-12px;left:12px;background:var(--ink);color:#fff;border-radius:10px;font-size:12px;font-weight:700;padding:1px 8px}
+.step b{font-size:16px;line-height:1.25}
+.step small{color:var(--mute);font-size:13.5px;line-height:1.35}
+.step .shape{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--acc);margin-top:auto;padding-top:6px}
+.step.hl{background:var(--accbg);border-color:var(--acc)} .step.hl .n{background:var(--acc)}
+.step.hd{background:var(--decbg);border-color:var(--dec)} .step.hd .n{background:var(--dec)}
+.arr{flex:0 0 28px;display:flex;align-items:center;justify-content:center}
+.arr::before{content:"";width:0;height:0;border-left:11px solid var(--grey);border-top:8px solid transparent;border-bottom:8px solid transparent}
+/* controls */
+.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 16px}
+.seg{display:inline-flex;border:2px solid var(--ink);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:var(--card);padding:7px 14px;font-weight:600;font-size:15px}
+.seg button.on{background:var(--ink);color:#fff}
+.b2{border:2px solid var(--ink);background:var(--card);border-radius:10px;padding:7px 14px;font-weight:600;font-size:15px}
+.b2.pri{background:var(--ink);color:#fff}
+.b2:disabled{opacity:.35;cursor:default}
+input[type=text]{font:inherit;font-size:16px;padding:9px 12px;border:2px solid var(--ink);border-radius:10px;flex:1;min-width:260px}
+label.sl{display:flex;gap:10px;align-items:center;font-size:15px;font-weight:600}
+/* tokens */
+.toks{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.tok{display:inline-flex;flex-direction:column;align-items:center;border:2px solid var(--ink);border-radius:8px;padding:4px 9px;background:var(--card);font-family:'IBM Plex Mono',monospace;font-size:15px;line-height:1.2;transition:all .2s}
+.tok i{font-style:normal;font-size:11px;color:var(--mute);margin-top:2px}
+.tok.sp{background:var(--ink);color:#fff} .tok.sp i{color:#bbb}
+.tok.sub{border-style:dashed}
+.tok.new{background:var(--decbg);border-color:var(--dec)}
+.tok.mask{background:var(--amberbg);border-color:var(--amber)}
+.tok.sel{background:var(--acc);color:#fff;border-color:var(--acc)} .tok.sel i{color:#d5ece9}
+.tok.click{cursor:pointer}
+/* vectors */
+.vrow{display:grid;grid-template-columns:120px 1fr;gap:10px;align-items:center;margin:3px 0;font-size:14px}
+.vrow .lab{font-family:'IBM Plex Mono',monospace;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vec{display:flex;gap:2px}
+.vec span{flex:1;height:20px;border-radius:3px}
+.emb3{display:grid;grid-template-columns:110px 1fr 22px 1fr 22px 1fr;gap:6px;align-items:center;font-size:14px;margin:4px 0}
+.emb3 .op{text-align:center;font-weight:700;color:var(--mute)}
+.emb3.h{font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--mute);font-weight:600}
+/* attention */
+.attn{display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:start}
+.hm{border-collapse:collapse;font-family:'IBM Plex Mono',monospace;font-size:12px}
+.hm td{width:38px;height:30px;text-align:center;border:1px solid #fff;transition:background .3s}
+.hm th{font-weight:500;padding:2px 6px;white-space:nowrap}
+.hm thead th{height:72px;vertical-align:bottom}
+.hm thead th span{display:inline-block;transform:rotate(-55deg);transform-origin:left bottom;width:20px;white-space:nowrap}
+.hm tr.rsel th{color:var(--acc);font-weight:700}
+.hm tr.rsel td{outline:2px solid var(--acc);outline-offset:-2px}
+.hm td.blk{background:repeating-linear-gradient(45deg,#eee,#eee 4px,#fafafa 4px,#fafafa 8px)!important;color:#bbb}
+.bars{display:flex;flex-direction:column;gap:6px}
+.bar{display:grid;grid-template-columns:160px 1fr 52px;gap:10px;align-items:center;font-size:14px}
+.bar .lab{font-family:'IBM Plex Mono',monospace;text-align:right;white-space:nowrap}
+.bar .tr{height:20px;background:var(--soft);border-radius:5px;overflow:hidden}
+.bar .tr span{display:block;height:100%;background:var(--acc);border-radius:5px;transition:width .4s}
+.bar.d .tr span{background:var(--dec)}
+.bar.best .lab{font-weight:700}
+.bar .v{font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--mute)}
+.qkv{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0 0}
+.qkv div{border:2px solid var(--ink);border-radius:12px;padding:12px;font-size:14.5px;background:var(--card)}
+.qkv b{display:block;font-size:16px}
+/* architecture */
+.arch{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:end}
+.tower{border:2px dashed var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column-reverse;gap:8px;position:relative}
+.tower .xn{position:absolute;right:-14px;top:50%;transform:translateY(-50%);background:var(--ink);color:#fff;border-radius:16px;padding:4px 10px;font-weight:700;font-size:14px}
+.blk2{border:2px solid var(--ink);border-radius:10px;padding:8px 12px;text-align:center;font-weight:600;font-size:15px;background:var(--card)}
+.blk2 small{display:block;font-weight:400;color:var(--mute);font-size:12.5px}
+.blk2.a{background:var(--accbg);border-color:var(--acc)}
+.blk2.m{background:var(--decbg);border-color:var(--dec)}
+.blk2.x{background:var(--amberbg);border-color:var(--amber)}
+.blk2.n{background:var(--soft);border-color:var(--line);font-size:13px;padding:4px}
+.blk2.io{background:var(--ink);color:#fff;border-color:var(--ink)} .blk2.io small{color:#cfcfcf}
+.up{height:16px;display:flex;justify-content:center} .up::before{content:"";border-bottom:10px solid var(--grey);border-left:7px solid transparent;border-right:7px solid transparent;align-self:center}
+.tcap{text-align:center;font-weight:700;margin-top:6px}
+.tcap small{display:block;color:var(--mute);font-weight:400}
+/* masks */
+.masks{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.mk{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--card)}
+.mk h4{margin:0 0 4px;font-size:18px} .mk p{margin:6px 0 0;font-size:14.5px;color:var(--grey)}
+.mg{display:grid;gap:2px;margin:10px 0}
+.mg span{aspect-ratio:1;border-radius:2px}
+/* player */
+.player{border:1px solid var(--line);border-radius:16px;background:var(--card);overflow:hidden}
+.pstrip{display:flex;overflow-x:auto;border-bottom:1px solid var(--line);background:#fbfbfa}
+.pstrip button{flex:1 0 auto;border:0;background:transparent;padding:12px 14px;font-size:14px;font-weight:600;color:var(--mute);border-bottom:3px solid transparent;display:flex;gap:8px;align-items:center;white-space:nowrap}
+.pstrip button .c{width:22px;height:22px;border-radius:50%;background:var(--soft);color:var(--grey);display:inline-flex;align-items:center;justify-content:center;font-size:12px}
+.pstrip button.done .c{background:var(--grey);color:#fff}
+.pstrip button.on{color:var(--ink);border-bottom-color:var(--acc)}
+.pstrip button.on .c{background:var(--acc);color:#fff}
+.player.dp .pstrip button.on{border-bottom-color:var(--dec)} .player.dp .pstrip button.on .c{background:var(--dec)}
+.pbody{padding:24px 28px;min-height:360px}
+.pbody h4{margin:0 0 4px;font-size:22px}
+.pbody .pd{color:var(--grey);margin:0 0 18px}
+.pfoot{display:flex;gap:10px;align-items:center;padding:14px 28px;border-top:1px solid var(--line);background:#fbfbfa}
+.pfoot .sp{flex:1;color:var(--mute);font-size:14px}
+.shape{font-family:'IBM Plex Mono',monospace;font-size:13px;background:var(--soft);border-radius:6px;padding:2px 8px;display:inline-block}
+.layers{display:flex;flex-direction:column-reverse;gap:4px;width:220px}
+.layers span{border:2px solid var(--acc);background:var(--card);border-radius:6px;font-size:12px;text-align:center;padding:2px;transition:background .2s}
+.layers span.on{background:var(--acc);color:#fff}
+.player.dp .layers span{border-color:var(--dec)} .player.dp .layers span.on{background:var(--dec)}
+.stackrow{display:grid;grid-template-columns:240px 1fr;gap:24px;align-items:center}
+.conn svg{width:100%;height:auto;display:block}
+.outbox{border:2px solid var(--ok);background:var(--okbg);border-radius:12px;padding:14px 18px;font-size:17px}
+.outbox b{color:var(--ok)}
+.gen{font-family:'IBM Plex Mono',monospace;font-size:16px;line-height:1.9;border:2px solid var(--ink);border-radius:12px;padding:12px 16px;min-height:60px;background:#fbfbfa}
+.gen .p{color:var(--mute)}
+.gen .g{background:var(--decbg);color:var(--dec);border-radius:4px;padding:1px 2px}
+.gen .g.last{background:var(--dec);color:#fff}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+/* table */
+table.cmp{border-collapse:collapse;width:100%;font-size:15.5px}
+table.cmp th,table.cmp td{border-bottom:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
+table.cmp thead th{border-bottom:2px solid var(--ink);font-size:16px}
+table.cmp tbody th{font-weight:600;color:var(--grey);white-space:nowrap}
+table.cmp .e{color:var(--acc)} table.cmp .d{color:var(--dec)} table.cmp .x{color:var(--amber)}
+/* quiz */
+.q{border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:12px 0}
+.q p{margin:0 0 10px;font-weight:600}
+.q .opts{display:flex;flex-direction:column;gap:8px}
+.q button{text-align:left;border:2px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;font-size:15.5px}
+.q button.right{border-color:var(--ok);background:var(--okbg)}
+.q button.wrong{border-color:var(--bad);background:var(--badbg)}
+.q .fb{margin-top:8px;font-size:15px;color:var(--grey);display:none}
+.q.ans .fb{display:block}
+.small{font-size:14px;color:var(--mute)}
+/* full architecture diagram */
+.adwrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:start}
+.adsvg{width:100%;height:auto;display:block;background:#fbfbfa;border:1px solid var(--line);border-radius:14px}
+.adsvg text{font-family:'IBM Plex Sans',Arial,sans-serif;font-size:15px;font-weight:600;text-anchor:middle;dominant-baseline:middle;fill:#121212;pointer-events:none}
+.adsvg .blk rect{fill:#fff;stroke:#121212;stroke-width:2;transition:all .3s}
+.adsvg .blk.att rect{fill:var(--accbg);stroke:var(--acc)}
+.adsvg .blk.matt rect{fill:var(--decbg);stroke:var(--dec)}
+.adsvg .blk.xatt rect{fill:var(--amberbg);stroke:var(--amber)}
+.adsvg .blk.norm rect{fill:var(--soft);stroke:#bdbdb8} .adsvg .blk.norm text{font-size:13px;font-weight:500}
+.adsvg .blk.io rect{fill:#121212} .adsvg .blk.io text{fill:#fff}
+.adsvg .blk.res rect{fill:var(--okbg);stroke:var(--ok)}
+.adsvg .blk{transition:opacity .3s;cursor:pointer}
+.adsvg .blk.lit rect{stroke:#e0a100;stroke-width:5}
+.adsvg .blk.off{opacity:.16}
+.adsvg .hide{display:none}
+.adsvg .fr{fill:none;stroke:#9a9a95;stroke-width:2;stroke-dasharray:6 5;transition:opacity .3s}
+.adsvg .fl{font-size:13px;letter-spacing:2px;font-weight:700;text-anchor:start}
+.adsvg .ar{stroke:#45453f;stroke-width:2;fill:none;marker-end:url(#ah);transition:all .3s}
+.adsvg .ar.lit{stroke:#e0a100;stroke-width:4}
+.adsvg .ar.off,.adsvg .fr.off,.adsvg .fl.off{opacity:.15}
+.adsvg .xn rect{fill:#121212} .adsvg .xn text{fill:#fff;font-size:13px}
+.adsvg #addot{transition:transform .55s cubic-bezier(.5,0,.3,1)}
+.adcap{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:18px 20px;position:sticky;top:84px}
+.adcap .num{font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--mute)}
+.adcap h4{margin:4px 0 6px;font-size:21px;line-height:1.25}
+.adcap p{margin:0 0 10px;font-size:15.5px;color:var(--grey)}
+.adcap .where{display:inline-block;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;border-radius:6px;padding:2px 8px;margin-bottom:6px}
+.adcap .where.e{background:var(--accbg);color:var(--acc)} .adcap .where.d{background:var(--decbg);color:var(--dec)} .adcap .where.h{background:var(--okbg);color:var(--ok)}
+.adcap .toks{gap:6px} .adcap .tok{font-size:13px;padding:3px 7px}
+.adprog{height:6px;background:var(--soft);border-radius:4px;overflow:hidden;margin:12px 0 0}
+.adprog span{display:block;height:100%;background:var(--acc);transition:width .3s}
+@media (max-width:900px){.adwrap{grid-template-columns:1fr}.adcap{position:static}}
+@media (max-width:900px){.hero,.attn,.arch,.two,.stackrow{grid-template-columns:1fr}.masks,.qkv{grid-template-columns:1fr 1fr}.hero h1{font-size:34px}.frame{padding:20px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">NatWest AI Training</div>
+  <nav id="nav">
+    <a href="#journey">Journey<small>big picture</small></a>
+    <a href="#arch">Full diagram<small>animated</small></a>
+    <a href="#tokens">1 Tokens<small>text to IDs</small></a>
+    <a href="#embed">2 Embeddings<small>IDs to vectors</small></a>
+    <a href="#attention">3 Attention<small>tokens talk</small></a>
+    <a href="#block">4 Blocks<small>encoder vs decoder</small></a>
+    <a href="#bert">5 BERT<small>end to end</small></a>
+    <a href="#gpt">6 GPT<small>end to end</small></a>
+    <a href="#together">7 Together<small>RAG flow</small></a>
+    <a href="#compare">Compare<small>and check</small></a>
+  </nav>
+</header>
+
+<div class="wrap">
+
+<section class="hero" id="top">
+  <div>
+    <div class="kick">Visual explainer</div>
+    <h1>Transformers and LLMs: how one query travels end to end</h1>
+    <p>One banking query, every stage of a transformer. Then the same machinery as <b style="color:var(--acc)">BERT</b> (understands) and <b style="color:var(--dec)">GPT</b> (generates).</p>
+    <p class="small">All screens are interactive. Numbers are illustrative.</p>
+  </div>
+  <div class="agenda">
+    <table>
+      <tr><th>Stage</th><th>What you will see</th></tr>
+      <tr><td>Journey</td><td>The full pipeline on one screen</td></tr>
+      <tr><td>A</td><td>Full architecture diagram, animated end to end</td></tr>
+      <tr><td>1 to 3</td><td>Tokens, embeddings, self-attention</td></tr>
+      <tr><td>4</td><td>Encoder block vs decoder block, and the masks</td></tr>
+      <tr><td>5</td><td>BERT: classify a complaint, step by step</td></tr>
+      <tr><td>6</td><td>GPT: generate a summary, token by token</td></tr>
+      <tr><td>7</td><td>BERT plus GPT inside a RAG assistant</td></tr>
+      <tr><td>Compare</td><td>Side by side table and a quick check</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- JOURNEY -->
+<section class="mod" id="journey">
+  <div class="mh"><div class="mnum">0</div><div><h2>The whole journey on one screen</h2><p>Every transformer runs these stages in order.</p></div></div>
+  <div class="frame">
+    <div class="kick">Big picture</div>
+    <h3>Text in, numbers through the middle, text (or a label) out</h3>
+    <p class="take">Press <b>Play</b>. The shape under each box is the data size at that point.</p>
+    <div class="ctl"><button class="b2 pri" id="jplay">▶ Play the journey</button><span class="small" id="jcap">Query: "Why was I charged an overdraft fee?"</span></div>
+    <div class="flow" id="jflow">
+      <div class="step"><span class="n">1</span><b>Query text</b><small>Plain text</small><span class="shape">1 string</span></div><div class="arr"></div>
+      <div class="step"><span class="n">2</span><b>Tokenizer</b><small>Text to token IDs</small><span class="shape">12 IDs</span></div><div class="arr"></div>
+      <div class="step"><span class="n">3</span><b>Embeddings + position</b><small>IDs to vectors</small><span class="shape">12 × 768</span></div><div class="arr"></div>
+      <div class="step"><span class="n">4</span><b>Transformer blocks × N</b><small>Tokens share context</small><span class="shape">12 × 768</span></div><div class="arr"></div>
+      <div class="step"><span class="n">5</span><b>Output head</b><small>Label or next-token scores</small><span class="shape">5 or 50,257</span></div><div class="arr"></div>
+      <div class="step"><span class="n">6</span><b>Result</b><small>A label, or text</small><span class="shape">label / text</span></div>
+    </div>
+    <div class="note tip"><b>Key idea</b><span>The model never sees words, only vectors. Step 4 is where the magic happens.</span></div>
+  </div>
+</section>
+
+<!-- FULL ARCHITECTURE -->
+<section class="mod" id="arch">
+  <div class="mh"><div class="mnum">A</div><div><h2>The full transformer diagram, end to end</h2><p>Watch the query travel through every block.</p></div></div>
+  <div class="frame">
+    <div class="kick">Animated architecture</div>
+    <h3>Follow the yellow highlight from input to answer</h3>
+    <p class="take">Pick a view and press <b>Play</b>. Click any block to jump to it.</p>
+    <div class="ctl">
+      <div class="seg" id="admode"><button class="on" data-m="full">Full encoder-decoder</button><button data-m="bert">BERT view</button><button data-m="gpt">GPT view</button></div>
+      <button class="b2" id="adprev">◀ Back</button><button class="b2 pri" id="adplay">▶ Play</button><button class="b2" id="adnext">Next ▶</button><button class="b2" id="adreset">Restart</button>
+    </div>
+    <div class="adwrap">
+      <div id="adsvgbox"></div>
+      <div class="adcap" id="adcap"></div>
+    </div>
+  </div>
+</section>
+
+<!-- TOKENS -->
+<section class="mod" id="tokens">
+  <div class="mh"><div class="mnum">1</div><div><h2>Tokenization: text becomes IDs</h2><p>Models read sub-word pieces.</p></div></div>
+  <div class="frame">
+    <div class="kick">Try it</div>
+    <h3>Type a banking query and watch it split</h3>
+    <p class="take">BERT: <b>WordPiece</b>, <code>##</code> pieces, <code>[CLS]</code>/<code>[SEP]</code>. GPT: <b>BPE</b>, leading space shown as <code>␣</code>.</p>
+    <div class="ctl">
+      <input type="text" id="tin" value="Why was I charged an unauthorised overdraft fee?" aria-label="Query to tokenize">
+      <div class="seg" id="tstyle"><button class="on" data-s="bert">BERT style</button><button data-s="gpt">GPT style</button></div>
+    </div>
+    <div class="toks" id="tout"></div>
+    <p class="small" id="tstat"></p>
+    <div class="note cue"><b>Why it matters</b><span>Cost and context limits are counted in tokens. Jargon splits into more pieces.</span></div>
+  </div>
+</section>
+
+<!-- EMBEDDINGS -->
+<section class="mod" id="embed">
+  <div class="mh"><div class="mnum">2</div><div><h2>Embeddings: IDs become vectors</h2><p>Each ID becomes a list of numbers.</p></div></div>
+  <div class="frame">
+    <div class="kick">Look closer</div>
+    <h3>Token meaning + position = the input vector</h3>
+    <p class="take">Each strip is a vector (12 of 768 numbers shown). Teal positive, amber negative.</p>
+    <div class="emb3 h"><span></span><span>Token embedding (meaning)</span><span></span><span>Position embedding (where)</span><span></span><span>Input to block 1</span></div>
+    <div id="embrows"></div>
+    <div class="note tip"><b>Intuition</b><span>Similar words get similar vectors: "fee", "charge", "cost".</span></div>
+    
+  </div>
+</section>
+
+<!-- ATTENTION -->
+<section class="mod" id="attention">
+  <div class="mh"><div class="mnum">3</div><div><h2>Self-attention: tokens talk to each other</h2><p>The core mechanism.</p></div></div>
+  <div class="frame">
+    <div class="kick">Try it</div>
+    <h3>Click a token to see what it pays attention to</h3>
+    <p class="take">Switch <b>encoder</b> (sees both ways) vs <b>decoder</b> (past only), and try each head.</p>
+    <div class="ctl">
+      <div class="seg" id="amode"><button class="on" data-m="enc">Encoder: bidirectional</button><button data-m="dec">Decoder: causal mask</button></div>
+      <div class="seg" id="ahead"><button class="on" data-h="0">Head 1: what "it" refers to</button><button data-h="1">Head 2: previous word</button><button data-h="2">Head 3: who did what</button></div>
+    </div>
+    <div class="toks" id="atoks"></div>
+    <div class="attn">
+      <table class="hm" id="ahm"></table>
+      <div>
+        <div style="font-weight:600;margin-bottom:8px" id="atitle"></div>
+        <div class="bars" id="abars"></div>
+        <p class="small" id="anote" style="margin-top:12px"></p>
+      </div>
+    </div>
+    <div class="qkv">
+      <div><b>Query (Q)</b>What am I looking for?</div>
+      <div><b>Key (K)</b>What do I contain?</div>
+      <div><b>Score</b>softmax(Q·K / √d)</div>
+      <div><b>Value (V)</b>What I pass along.</div>
+    </div>
+    <div class="note cue"><b>Spot it</b><span>Hatched cells = masked future. That mask is the key BERT vs GPT difference.</span></div>
+  </div>
+</section>
+
+<!-- BLOCKS -->
+<section class="mod" id="block">
+  <div class="mh"><div class="mnum">4</div><div><h2>Inside the blocks: encoder vs decoder</h2><p>BERT kept the left tower, GPT the right.</p></div></div>
+  <div class="frame">
+    <div class="kick">Architecture</div>
+    <h3>Two towers, built from the same bricks</h3>
+    <p class="take">Read bottom to top. Each block repeats N times.</p>
+    <div class="arch">
+      <div>
+        <div class="tower">
+          <div class="blk2 io">Input tokens + position<small>"Pay the overdue fee"</small></div><div class="up"></div>
+          <div class="blk2 a">Multi-head self-attention<small>every token sees every token</small></div>
+          <div class="blk2 n">Add and Norm</div>
+          <div class="blk2">Feed-forward network<small>each token refined on its own</small></div>
+          <div class="blk2 n">Add and Norm</div><div class="up"></div>
+          <div class="blk2 io">Contextual vectors<small>one rich vector per input token</small></div>
+          <span class="xn">× N</span>
+        </div>
+        <div class="tcap" style="color:var(--acc)">Encoder block<small>Used alone by BERT, RoBERTa, embedding models</small></div>
+      </div>
+      <div>
+        <div class="tower">
+          <div class="blk2 io">Tokens so far + position<small>"Payez les"</small></div><div class="up"></div>
+          <div class="blk2 m">Masked multi-head self-attention<small>each token sees only earlier tokens</small></div>
+          <div class="blk2 n">Add and Norm</div>
+          <div class="blk2 x">Cross-attention to encoder output<small>only in encoder-decoder models (T5, translation)</small></div>
+          <div class="blk2 n">Add and Norm</div>
+          <div class="blk2">Feed-forward network</div>
+          <div class="blk2 n">Add and Norm</div><div class="up"></div>
+          <div class="blk2 io">Next token scores<small>linear + softmax over vocabulary → "frais"</small></div>
+          <span class="xn">× N</span>
+        </div>
+        <div class="tcap" style="color:var(--dec)">Decoder block<small>GPT, Llama, Claude-style chat models drop the amber cross-attention</small></div>
+      </div>
+    </div>
+  </div>
+  <div class="frame">
+    <div class="kick">The masks</div>
+    <h3>Who can see whom: three families</h3>
+    <p class="take">Filled = allowed to look.</p>
+    <div class="masks" id="masks"></div>
+  </div>
+</section>
+
+<!-- BERT -->
+<section class="mod" id="bert">
+  <div class="mh enc"><div class="mnum">5</div><div><h2>BERT end to end: understanding a complaint</h2><p>Encoder only. Text in, label out.</p></div></div>
+  <div class="frame">
+    <div class="kick">Step through it</div>
+    <h3>Route a customer complaint to the right team</h3>
+    <p class="take">Click <b>Next</b> to step through.</p>
+    <div class="player" id="bertp"></div>
+  </div>
+  <div class="frame">
+    <div class="kick">How BERT learned</div>
+    <h3>Pre-training: fill in the blank (masked language modelling)</h3>
+    <p class="take">BERT learned by guessing hidden words, using context on <b>both</b> sides.</p>
+    <div class="ctl seg" id="mlmsel" style="display:inline-flex"><button class="on" data-i="0">Sentence 1</button><button data-i="1">Sentence 2</button><button data-i="2">Sentence 3</button></div>
+    <div class="toks" id="mlmt"></div>
+    <div class="bars" id="mlmb" style="max-width:640px;margin-top:12px"></div>
+    <div class="note tip"><b>Why both sides</b><span>"I did not make it", after the blank, is what points to "dispute".</span></div>
+  </div>
+</section>
+
+<!-- GPT -->
+<section class="mod" id="gpt">
+  <div class="mh dec"><div class="mnum">6</div><div><h2>GPT end to end: generating a summary</h2><p>Decoder only. One token at a time.</p></div></div>
+  <div class="frame">
+    <div class="kick d">Step through it</div>
+    <h3>Summarise the same complaint, one token at a time</h3>
+    <p class="take">Try the <b>temperature</b> slider in stage 5.</p>
+    <div class="player dp" id="gptp"></div>
+  </div>
+</section>
+
+<!-- TOGETHER -->
+<section class="mod" id="together">
+  <div class="mh"><div class="mnum">7</div><div><h2>BERT and GPT together: a bank RAG assistant</h2><p>Encoder finds, decoder writes.</p></div></div>
+  <div class="frame">
+    <div class="kick">Complete flow</div>
+    <h3>"What is the fee for an unarranged overdraft?" from question to grounded answer</h3>
+    <p class="take">Teal = encoder, indigo = decoder.</p>
+    <div class="ctl"><button class="b2 pri" id="rplay">▶ Play the RAG flow</button></div>
+    <div class="flow" id="rflow">
+      <div class="step"><span class="n">1</span><b>User question</b><small>From the app</small></div><div class="arr"></div>
+      <div class="step hl"><span class="n">2</span><b>Encoder embeds question</b><small>Question → vector</small></div><div class="arr"></div>
+      <div class="step hl"><span class="n">3</span><b>Vector search</b><small>Find nearest policy chunks</small></div><div class="arr"></div>
+      <div class="step hl"><span class="n">4</span><b>Re-rank (optional)</b><small>Score each chunk</small></div><div class="arr"></div>
+      <div class="step"><span class="n">5</span><b>Build prompt</b><small>Rules + chunks + question</small></div><div class="arr"></div>
+      <div class="step hd"><span class="n">6</span><b>Decoder generates</b><small>Writes the answer</small></div><div class="arr"></div>
+      <div class="step"><span class="n">7</span><b>Guardrails + answer</b><small>Check, then show</small></div>
+    </div>
+    <div class="note tip"><b>Rule of thumb</b><span>Label or vector? Encoder. New text? Decoder.</span></div>
+  </div>
+</section>
+
+<!-- COMPARE -->
+<section class="mod" id="compare">
+  <div class="mh"><div class="mnum">✓</div><div><h2>Side by side, and a quick check</h2></div></div>
+  <div class="frame">
+    <table class="cmp">
+      <thead><tr><th></th><th class="e">Encoder only (BERT)</th><th class="d">Decoder only (GPT)</th><th class="x">Encoder-decoder (T5, original)</th></tr></thead>
+      <tbody>
+        <tr><th>Attention</th><td>Bidirectional: every token sees all</td><td>Causal: each token sees only the past</td><td>Encoder bidirectional; decoder causal + cross-attention</td></tr>
+        <tr><th>Pre-training task</th><td>Fill in masked tokens</td><td>Predict the next token</td><td>Reconstruct or translate a span</td></tr>
+        <tr><th>One forward pass gives</th><td>A vector for every input token</td><td>Scores for the single next token</td><td>Encoder vectors, then next output token</td></tr>
+        <tr><th>Output via</th><td>Small task head on [CLS] or each token</td><td>LM head over vocabulary, looped</td><td>LM head, looped</td></tr>
+        <tr><th>Strengths</th><td>Classify, extract, embed, rank. Fast and cheap</td><td>Write, summarise, reason, chat, call tools</td><td>Translate, summarise with a clear input/output</td></tr>
+        <tr><th>Banking examples</th><td>Complaint routing, PII detection, search embeddings</td><td>Customer replies, case summaries, agents</td><td>Document translation, structured rewriting</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="frame">
+    <div class="kick">Quick check</div>
+    <h3>Four questions</h3>
+    <div id="quiz"></div>
+  </div>
+</section>
+
+</div>
+
+<script>
+(function(){
+"use strict";
+function $(s,r){return (r||document).querySelector(s)}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function hash(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function rnd(seed){var x=seed||1;return function(){x^=x<<13;x^=x>>>17;x^=x<<5;return ((x>>>0)%10000)/10000}}
+function col(v){v=Math.max(-1,Math.min(1,v));var a=Math.abs(v);if(v>=0)return "rgba(11,110,102,"+(0.08+a*0.85).toFixed(2)+")";return "rgba(196,128,0,"+(0.08+a*0.85).toFixed(2)+")"}
+function vecHTML(arr){return '<div class="vec">'+arr.map(function(v){return '<span style="background:'+col(v)+'" title="'+v.toFixed(2)+'"></span>'}).join("")+"</div>"}
+function softmax(a,T){T=T||1;var m=Math.max.apply(null,a),e=a.map(function(x){return Math.exp((x-m)/T)}),s=e.reduce(function(p,c){return p+c},0);return e.map(function(x){return x/s})}
+function barsHTML(items,cls){var mx=Math.max.apply(null,items.map(function(i){return i[1]}));return items.map(function(it,k){return '<div class="bar '+(cls||"")+(k===0&&it[2]!==false?" best":"")+'"><span class="lab">'+esc(it[0])+'</span><span class="tr"><span style="width:'+(it[1]*100).toFixed(1)+'%"></span></span><span class="v">'+it[1].toFixed(2)+"</span></div>"}).join("")}
+
+/* nav highlight */
+var secs=$$("section.mod"),links=$$("#nav a");
+window.addEventListener("scroll",function(){var y=window.scrollY+120,id="";secs.forEach(function(s){if(s.offsetTop<=y)id=s.id});links.forEach(function(a){a.classList.toggle("on",a.getAttribute("href")==="#"+id)})});
+
+/* generic flow player */
+function flowPlay(btn,flow){var steps=$$(".step",flow),orig=steps.map(function(s){return s.className}),t=null;
+  btn.addEventListener("click",function(){clearInterval(t);var i=0;steps.forEach(function(s){s.style.opacity=.3;s.style.transform=""});
+    t=setInterval(function(){if(i>0){steps[i-1].style.transform=""}if(i>=steps.length){clearInterval(t);steps.forEach(function(s){s.style.opacity=1});return}
+      steps[i].style.opacity=1;steps[i].style.transform="translateY(-6px)";i++},700)})}
+flowPlay($("#jplay"),$("#jflow"));flowPlay($("#rplay"),$("#rflow"));
+
+/* tokenizer */
+var known={overdraft:["over","draft"],unauthorised:["una","uth","orised"],unarranged:["un","arr","anged"],authorised:["author","ised"],chargeback:["charge","back"],contactless:["contact","less"],transactions:["transaction","s"],mortgage:["mort","gage"],overpayment:["over","payment"],tokenization:["token","ization"],complaint:["complaint"],customer:["customer"],statement:["statement"],payment:["payment"],account:["account"],because:["because"],interest:["interest"],refunded:["refund","ed"],disputed:["dispute","d"],disputing:["disput","ing"]};
+function split(w){var lw=w.toLowerCase();if(known[lw]){if(w[0]!==lw[0]){var k=known[lw].slice();k[0]=w.slice(0,k[0].length);return k}return known[lw]}
+  if(w.length<=7||/^\d+$/.test(w)&&w.length<=3)return [w];var out=[],i=0;while(i<w.length){var n=i===0?Math.ceil(w.length/2):Math.min(4,w.length-i);out.push(w.slice(i,i+n));i+=n}return out}
+function tokenize(text,style){var words=text.match(/[A-Za-z]+|\d+|[^\sA-Za-z\d]/g)||[],toks=[];var re=/\S+/g,pos=[],m;
+  var t2=text;var idx=0;
+  words.forEach(function(w){var at=t2.indexOf(w,idx);var spaced=at>0&&/\s/.test(t2[at-1]);idx=at+w.length;
+    var ww=style==="bert"?w.toLowerCase():w;var parts=split(ww);
+    parts.forEach(function(p,k){if(style==="bert"){toks.push({t:k?"##"+p:p,sub:k>0})}else{toks.push({t:(k===0&&spaced?"␣":"")+p,sub:k>0})}})});
+  if(style==="bert"){toks.unshift({t:"[CLS]",sp:1});toks.push({t:"[SEP]",sp:1})}
+  toks.forEach(function(o){o.id=o.sp?(o.t==="[CLS]"?101:102):(style==="bert"?1000+hash(o.t)%29500:hash(o.t+"g")%50000)});return toks}
+var tstyle="bert";
+function renderTok(){var toks=tokenize($("#tin").value,tstyle);$("#tout").innerHTML=toks.map(function(o){return '<span class="tok'+(o.sp?" sp":"")+(o.sub?" sub":"")+'">'+esc(o.t)+"<i>"+o.id+"</i></span>"}).join("");
+  var words=($("#tin").value.match(/\S+/g)||[]).length;$("#tstat").textContent=words+" words → "+toks.length+" tokens. Dashed border = a continuation piece of a longer word. Vocabulary size: "+(tstyle==="bert"?"30,522 (BERT-base)":"50,257 (GPT-2)")+"."}
+$("#tin").addEventListener("input",renderTok);
+$$("#tstyle button").forEach(function(b){b.addEventListener("click",function(){$$("#tstyle button").forEach(function(x){x.classList.remove("on")});b.classList.add("on");tstyle=b.dataset.s;renderTok()})});
+renderTok();
+
+/* embeddings */
+var D=12;function tokVec(t){var r=rnd(hash(t)||7),a=[];for(var i=0;i<D;i++)a.push(r()*2-1);
+  if(/fee|charg|cost/.test(t)){a[0]=.9;a[1]=.8;a[2]=-.6}return a}
+function posVec(p){var a=[];for(var i=0;i<D;i++){var f=p/Math.pow(100,(2*Math.floor(i/2))/D);a.push(i%2?Math.cos(f):Math.sin(f))}return a}
+(function(){var toks=["why","was","i","charged","an","fee","charge"];var html="";
+  ["[CLS]","why","was","i","charged","an","over","##draft","fee","?"].forEach(function(t,p){var a=tokVec(t),b=posVec(p).map(function(x){return x*.5}),c=a.map(function(x,i){return (x+b[i])/1.4});
+    html+='<div class="emb3"><span class="mono" style="text-align:right">'+esc(t)+' <span class="small">@'+p+'</span></span>'+vecHTML(a)+'<span class="op">+</span>'+vecHTML(b)+'<span class="op">=</span>'+vecHTML(c)+"</div>"});
+  $("#embrows").innerHTML=html})();
+
+/* attention */
+var AT=["The","customer","paid","the","fee","because","it","was","overdue"];var N=AT.length;
+function baseHead(h){var M=[];for(var i=0;i<N;i++){M.push([]);for(var j=0;j<N;j++){var v;
+  if(h===0){v=Math.exp(-Math.abs(i-j)*0.7)*0.8+(i===j?1.2:0)}
+  else if(h===1){v=(j===i-1?6:0)+(i===j?1:0)+0.15}
+  else{v=0.3+(i===j?0.8:0)}
+  M[i].push(v)}}
+  function b(i,j,v){M[AT.indexOf(i)===-1?i:i][j]+=v}
+  if(h===0){M[6][4]+=6;M[6][8]+=1.2;M[8][4]+=3;M[8][6]+=1.5;M[4][8]+=2.5;M[4][2]+=1;M[7][6]+=1.5;M[5][2]+=1;M[3][4]+=1.5}
+  if(h===2){M[2][1]+=4;M[2][4]+=4;M[1][2]+=3;M[4][2]+=3;M[8][4]+=1;M[7][8]+=2;M[6][7]+=1.5;M[0][1]+=2;M[3][4]+=2.5;M[5][2]+=1.5}
+  if(h===1){M[0][0]+=4}
+  return M}
+var amode="enc",ahead=0,asel=6;
+function attnM(){var M=baseHead(ahead);return M.map(function(r,i){var rr=r.map(function(v,j){return amode==="dec"&&j>i?0:v});var s=rr.reduce(function(p,c){return p+c},0);return rr.map(function(v){return v/s})})}
+function renderAttn(){var M=attnM();
+  $("#atoks").innerHTML=AT.map(function(t,i){return '<span class="tok click'+(i===asel?" sel":"")+'" data-i="'+i+'" role="button" tabindex="0">'+esc(t)+"<i>"+i+"</i></span>"}).join("");
+  $$("#atoks .tok").forEach(function(el){function go(){asel=+el.dataset.i;renderAttn()}el.addEventListener("click",go);el.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}})});
+  var h='<thead><tr><th></th>'+AT.map(function(t){return "<th><span>"+esc(t)+"</span></th>"}).join("")+"</tr></thead><tbody>";
+  M.forEach(function(r,i){h+='<tr class="'+(i===asel?"rsel":"")+'" data-i="'+i+'"><th style="text-align:right">'+esc(AT[i])+"</th>"+r.map(function(v,j){var blk=amode==="dec"&&j>i;return '<td class="'+(blk?"blk":"")+'" style="background:rgba(11,110,102,'+(Math.min(1,v*1.6)).toFixed(2)+");color:"+(v>.35?"#fff":"#555")+'">'+(blk?"":(v*100).toFixed(0))+"</td>"}).join("")+"</tr>"});
+  $("#ahm").innerHTML=h+"</tbody>";
+  $$("#ahm tbody tr").forEach(function(tr){tr.style.cursor="pointer";tr.addEventListener("click",function(){asel=+tr.dataset.i;renderAttn()})});
+  var row=M[asel].map(function(v,j){return [AT[j]+" ("+j+")",v,j]}).filter(function(x){return !(amode==="dec"&&x[2]>asel)}).sort(function(a,b){return b[1]-a[1]});
+  $("#atitle").innerHTML='Where "<span style="color:var(--acc)">'+esc(AT[asel])+'</span>" looks (row '+asel+', sums to 1.00)';
+  $("#abars").innerHTML=barsHTML(row.map(function(x){return [x[0],x[1]]}));
+  var notes={0:{6:'"it" puts most weight on "fee": the model has resolved the pronoun. Its vector now carries "fee" meaning into the next layer.',4:amode==="enc"?'"fee" looks ahead to "overdue": possible only in an encoder.':'"fee" cannot see "overdue" yet, it has not been written.',8:'"overdue" links back to "fee": the thing that is overdue.'},1:{},2:{2:'"paid" connects its subject ("customer") and object ("fee").'}};
+  var n=(notes[ahead]||{})[asel];if(!n&&ahead===1)n="This head mostly copies from the immediately previous token, a simple pattern many real models learn.";
+  if(!n&&amode==="dec"&&asel===0)n='The first token in decoder mode can only attend to itself.';
+  $("#anote").textContent=n||"Click other tokens, or switch head and mode, to compare patterns."}
+$$("#amode button").forEach(function(b){b.addEventListener("click",function(){$$("#amode button").forEach(function(x){x.classList.remove("on")});b.classList.add("on");amode=b.dataset.m;renderAttn()})});
+$$("#ahead button").forEach(function(b){b.addEventListener("click",function(){$$("#ahead button").forEach(function(x){x.classList.remove("on")});b.classList.add("on");ahead=+b.dataset.h;renderAttn()})});
+renderAttn();
+
+/* masks */
+(function(){var defs=[["Encoder (BERT)","Sees everything.",function(i,j){return 1},"var(--acc)"],
+  ["Decoder (GPT)","Sees the past only.",function(i,j){return j<=i},"var(--dec)"],
+  ["Encoder-decoder (T5)","Decoder sees encoder (amber) plus its past.",function(i,j){if(i<4)return j<4?1:0;return j<4?2:(j<=i?1:0)},"var(--dec)"]];
+  var n=7;$("#masks").innerHTML=defs.map(function(d,k){var g='<div class="mg" style="grid-template-columns:repeat('+n+',1fr)">';
+    for(var i=0;i<n;i++)for(var j=0;j<n;j++){var v=d[2](i,j);var c=v===2?"var(--amber)":(v?(k===2&&i<4?"var(--acc)":d[3]):"var(--soft)");g+='<span style="background:'+c+'"></span>'}
+    return '<div class="mk"><h4>'+d[0]+"</h4>"+g+"</div><p>"+d[1]+"</p></div>"}).join("")})();
+
+/* connection svg */
+function connSVG(toks,causal,color,hi){var w=64,W=toks.length*w,H=170,s='<svg viewBox="0 0 '+W+" "+H+'" role="img" aria-label="attention connections">';
+  for(var i=0;i<toks.length;i++)for(var j=0;j<toks.length;j++){if(causal&&j>i)continue;var on=hi===i;s+='<line x1="'+(j*w+w/2)+'" y1="140" x2="'+(i*w+w/2)+'" y2="34" stroke="'+color+'" stroke-opacity="'+(hi==null?.18:(on?.85:.05))+'" stroke-width="'+(on?2:1)+'"/>'}
+  toks.forEach(function(t,i){var x=i*w+w/2;[[22,"top"],[152,"bot"]].forEach(function(p){s+='<rect x="'+(x-29)+'" y="'+(p[0]-14)+'" width="58" height="24" rx="5" fill="#fff" stroke="#121212" stroke-width="1.5"/><text x="'+x+'" y="'+(p[0]+3)+'" font-size="11" text-anchor="middle" font-family="IBM Plex Mono,monospace">'+esc(t.length>8?t.slice(0,7)+"…":t)+"</text>"})});
+  return s+"</svg>"}
+
+/* player */
+function Player(root,stages,dec){var cur=0,timer=null;
+  root.innerHTML='<div class="pstrip">'+stages.map(function(s,i){return '<button data-i="'+i+'"><span class="c">'+(i+1)+"</span>"+esc(s.short)+"</button>"}).join("")+'</div><div class="pbody"></div><div class="pfoot"><button class="b2" data-a="prev">◀ Back</button><span class="sp"></span><button class="b2 pri" data-a="next">Next ▶</button></div>';
+  var body=$(".pbody",root),btns=$$(".pstrip button",root),prev=$('[data-a="prev"]',root),next=$('[data-a="next"]',root),sp=$(".sp",root);
+  function show(i){if(timer&&timer.stop)timer.stop();cur=i;btns.forEach(function(b,k){b.classList.toggle("on",k===i);b.classList.toggle("done",k<i)});
+    var s=stages[i];body.innerHTML="<h4>"+(i+1)+". "+esc(s.title)+'</h4><p class="pd">'+s.desc+"</p>"+'<div class="pc"></div>';timer=s.render($(".pc",body))||null;
+    prev.disabled=i===0;next.disabled=i===stages.length-1;sp.textContent="Stage "+(i+1)+" of "+stages.length+(s.shape?" · data shape: "+s.shape:"")}
+  btns.forEach(function(b){b.addEventListener("click",function(){show(+b.dataset.i)})});
+  prev.addEventListener("click",function(){if(cur>0)show(cur-1)});next.addEventListener("click",function(){if(cur<stages.length-1)show(cur+1)});
+  show(0)}
+function anim(fn,ms){var id=setInterval(fn,ms);return {stop:function(){clearInterval(id)}}}
+function layersAnim(el,n,label,step){var h='<div class="stackrow"><div><div class="layers">';for(var i=1;i<=n;i++)h+='<span data-l="'+i+'">'+label+" "+i+"</span>";h+='</div></div><div class="conn"></div></div>';el.innerHTML+=h;
+  var spans=$$(".layers span",el),k=0;return anim(function(){spans.forEach(function(s,i){s.classList.toggle("on",i===k)});if(step)step(k);k=(k+1)%n},450)}
+
+/* BERT */
+var BT=["[CLS]","i","was","charged","an","una","##uth","##orised","over","##draft","fee","twice",".","[SEP]"];
+function tokRow(arr,fn){return '<div class="toks">'+arr.map(function(t,i){var c=fn?fn(t,i):"";return '<span class="tok '+c+'">'+esc(t)+"<i>"+(t==="[CLS]"?101:t==="[SEP]"?102:1000+hash(t)%29500)+"</i></span>"}).join("")+"</div>"}
+var bertStages=[
+ {short:"Input",title:"Complaint text arrives",desc:"A complaint arrives. Which team should handle it?",shape:"1 string",render:function(el){el.innerHTML='<div class="gen" style="font-family:inherit">"I was charged an unauthorised overdraft fee twice."</div>'}},
+ {short:"Tokenize",title:"WordPiece tokens with [CLS] and [SEP]",desc:"<code>[CLS]</code> will summarise the text; <code>[SEP]</code> marks the end.",shape:"14 IDs",render:function(el){el.innerHTML=tokRow(BT,function(t){return /^\[/.test(t)?"sp":(/^##/.test(t)?"sub":"")})}},
+ {short:"Embed",title:"Token + segment + position embeddings",desc:"Token + segment + position, added together.",shape:"14 × 768",render:function(el){var h='<div class="emb3 h"><span></span><span>Token</span><span></span><span>Segment A + Position</span><span></span><span>Input vector</span></div>';
+   BT.forEach(function(t,p){var a=tokVec(t),b=posVec(p).map(function(x){return x*.5+.1}),c=a.map(function(x,i){return (x+b[i])/1.4});h+='<div class="emb3"><span class="mono" style="text-align:right">'+esc(t)+"</span>"+vecHTML(a)+'<span class="op">+</span>'+vecHTML(b)+'<span class="op">=</span>'+vecHTML(c)+"</div>"});el.innerHTML=h}},
+ {short:"12 encoder layers",title:"12 encoder blocks, all bidirectional",desc:"Every token sees every other token, in every layer.",shape:"14 × 768 in each layer",render:function(el){var conn;var a=layersAnim(el,12,"Encoder layer",function(k){if(!conn)conn=$(".conn",el);conn.innerHTML=connSVG(BT,false,"#0b6e66",k%BT.length)});return a}},
+ {short:"Context vectors",title:"Every token now carries sentence-wide meaning",desc:"One context-aware vector per token. <code>[CLS]</code> summarises the complaint.",shape:"14 × 768",render:function(el){var h="";BT.forEach(function(t,i){var a=tokVec(t+"ctx").map(function(v,k){return i===0?v*.6+(k<3?.4:0):v});h+='<div class="vrow"><span class="lab" style="'+(i===0?"color:var(--acc);font-weight:700":"")+'">'+esc(t)+"</span>"+vecHTML(a)+"</div>"});el.innerHTML=h+''}},
+ {short:"Classifier head",title:"[CLS] vector → small linear layer → softmax",desc:"768 numbers in, 5 probabilities out.",shape:"768 → 5",render:function(el){var lg=[3.9,1.4,0.9,0.1,0.2],p=softmax(lg),lab=["Fees and charges","Fraud","General service","Mortgages","Card services"];
+   el.innerHTML='<div class="vrow"><span class="lab" style="color:var(--acc);font-weight:700">[CLS]</span>'+vecHTML(tokVec("[CLS]ctx").map(function(v,k){return v*.6+(k<3?.4:0)}))+'</div><div class="up" style="margin:10px 0"></div><div class="bars">'+barsHTML(lab.map(function(l,i){return [l,p[i]]}))+"</div>"}},
+ {short:"Result",title:"One forward pass, one decision",desc:"One pass, no loop. Milliseconds.",shape:"label + score",render:function(el){el.innerHTML='<div class="outbox"><b>Category: Fees and charges</b> (confidence 0.85) → routed to the Fees team queue.</div>'}}
+];
+Player($("#bertp"),bertStages,false);
+
+/* MLM */
+var MLM=[{t:["[CLS]","i","want","to","[MASK]","this","card","payment",",","i","did","not","make","it",".","[SEP]"],p:[["dispute",.46],["cancel",.22],["report",.14],["stop",.09],["refund",.05]]},
+ {t:["[CLS]","the","[MASK]","rate","on","my","savings","account","went","up",".","[SEP]"],p:[["interest",.81],["exchange",.06],["savings",.04],["bonus",.03],["tax",.02]]},
+ {t:["[CLS]","please","send","me","a","new","debit","[MASK]",",","mine","is","broken",".","[SEP]"],p:[["card",.93],["pin",.03],["chip",.01],["form",.01],["statement",.01]]}];
+function renderMLM(i){var d=MLM[i];$("#mlmt").innerHTML=tokRow(d.t,function(t){return t==="[MASK]"?"mask":(/^\[/.test(t)?"sp":"")});$("#mlmb").innerHTML='<div style="font-weight:600;margin-bottom:6px">BERT\'s guesses for [MASK]</div>'+barsHTML(d.p)}
+$$("#mlmsel button").forEach(function(b){b.addEventListener("click",function(){$$("#mlmsel button").forEach(function(x){x.classList.remove("on")});b.classList.add("on");renderMLM(+b.dataset.i)})});renderMLM(0);
+
+/* GPT */
+var GP=["Summ","arise",":","␣I","␣was","␣charged","␣an","␣unauthorised","␣overdraft","␣fee","␣twice",".","␣Summary",":"];
+var GEN=[["␣Customer",[["␣Customer",5.1],["␣The",4.3],["␣A",3.2],["␣Client",3.0],["␣Complaint",2.6]]],
+ ["␣reports",[["␣reports",4.8],["␣was",4.0],["␣disputes",3.7],["␣claims",3.1],["␣complains",2.8]]],
+ ["␣two",[["␣two",4.5],["␣being",4.2],["␣an",3.3],["␣duplicate",3.1],["␣unauthorised",2.9]]],
+ ["␣unauthorised",[["␣unauthorised",5.0],["␣overdraft",4.1],["␣duplicate",3.6],["␣identical",2.4],["␣separate",2.2]]],
+ ["␣overdraft",[["␣overdraft",6.2],["␣fees",3.4],["␣charges",3.1],["␣bank",1.8],["␣account",1.5]]],
+ ["␣fees",[["␣fees",6.0],["␣charges",4.6],["␣fee",2.1],["␣debits",1.9],["␣payments",1.2]]],
+ [".",[[".",5.5],["␣and",3.4],["␣on",3.0],["␣this",2.2],[",",2.0]]],
+ ["<|endoftext|>",[["<|endoftext|>",5.8],["␣Refund",3.6],["␣They",2.9],["\\n",2.5],["␣Action",2.1]]]];
+var gT=1;
+function genText(n,lastHi){var h='<div class="gen"><span class="p">'+esc(GP.join("").replace(/␣/g," "))+"</span>";for(var i=0;i<n;i++){var t=GEN[i][0];if(t==="<|endoftext|>")h+=' <span class="g'+(i===n-1&&lastHi?" last":"")+'">&lt;|endoftext|&gt;</span>';else h+='<span class="g'+(i===n-1&&lastHi?" last":"")+'">'+esc(t.replace(/␣/g," "))+"</span>"}return h+"</div>"}
+function distHTML(step,T){var alts=GEN[step][1],p=softmax(alts.map(function(a){return a[1]}),T);var rest=1-0;return '<div class="bars">'+barsHTML(alts.map(function(a,i){return [a[0],p[i]*0.92]}),"d")+'</div><p class="small">Top 5 of 50,257 shown.</p>'}
+var gptStages=[
+ {short:"Prompt",title:"The prompt arrives",desc:"An instruction plus the complaint.",shape:"1 string",render:function(el){el.innerHTML='<div class="gen" style="font-family:inherit">Summarise: I was charged an unauthorised overdraft fee twice. Summary:</div>'}},
+ {short:"Tokenize",title:"Byte-pair encoding tokens",desc:"No [CLS] or [SEP]. Generation starts where the prompt ends.",shape:"14 IDs",render:function(el){el.innerHTML='<div class="toks">'+GP.map(function(t){return '<span class="tok">'+esc(t)+"<i>"+hash(t+"g")%50000+"</i></span>"}).join("")+"</div>"}},
+ {short:"Embed",title:"Token + position embeddings",desc:"Token + position, no segment.",shape:"14 × d",render:function(el){var h='<div class="emb3 h"><span></span><span>Token</span><span></span><span>Position</span><span></span><span>Input vector</span></div>';GP.forEach(function(t,p){var a=tokVec(t),b=posVec(p).map(function(x){return x*.5}),c=a.map(function(x,i){return (x+b[i])/1.4});h+='<div class="emb3"><span class="mono" style="text-align:right">'+esc(t)+"</span>"+vecHTML(a)+'<span class="op">+</span>'+vecHTML(b)+'<span class="op">=</span>'+vecHTML(c)+"</div>"});el.innerHTML=h}},
+ {short:"Decoder stack",title:"N decoder blocks, causal attention",desc:"Each token looks left only. The last token has seen the whole prompt.",shape:"14 × d in each layer",render:function(el){var conn;return layersAnim(el,12,"Decoder layer",function(k){if(!conn)conn=$(".conn",el);conn.innerHTML=connSVG(GP,true,"#3b4fa0",k===11?GP.length-1:k%GP.length)})}},
+ {short:"Next-token scores",title:"Last vector → LM head → softmax over the vocabulary",desc:"The last vector scores all 50,257 tokens.",shape:"d → 50,257",render:function(el){el.innerHTML='<div class="ctl"><label class="sl">Temperature <input type="range" id="gtemp" min="0.2" max="2" step="0.1" value="'+gT+'"> <span class="mono" id="gtv">'+gT.toFixed(1)+'</span></label></div><div id="gdist"></div><div class="note cue"><b>Temperature</b><span>Low = consistent. High = varied, riskier.</span></div>';
+   function r(){$("#gdist",el).innerHTML=distHTML(0,gT)}r();$("#gtemp",el).addEventListener("input",function(e){gT=+e.target.value;$("#gtv",el).textContent=gT.toFixed(1);r()})}},
+ {short:"Loop",title:"Append the token, run again, repeat",desc:"Add the token, run again. A KV cache saves repeat work.",shape:"+1 token per step",render:function(el){el.innerHTML='<div class="ctl"><button class="b2 pri" id="gplay">▶ Generate</button><button class="b2" id="gstep">Step +1</button><button class="b2" id="greset">Reset</button><span class="small" id="gcount"></span></div><div id="gout"></div><div style="font-weight:600;margin:14px 0 6px" id="gq"></div><div id="gd"></div>';
+   var n=0,t=null;function draw(){$("#gout",el).innerHTML=genText(n,true);$("#gcount",el).textContent="Generated "+n+" of "+GEN.length+" tokens";
+     if(n<GEN.length){$("#gq",el).textContent="Step "+(n+1)+": candidates for the next token";$("#gd",el).innerHTML=distHTML(n,gT)}else{$("#gq",el).textContent="End token chosen, generation stops.";$("#gd",el).innerHTML=""}}
+   function step(){if(n<GEN.length){n++;draw()}else{stop()}}function stop(){if(t){clearInterval(t);t=null}}
+   $("#gplay",el).addEventListener("click",function(){stop();if(n>=GEN.length)n=0;draw();t=setInterval(step,900)});$("#gstep",el).addEventListener("click",function(){stop();step()});$("#greset",el).addEventListener("click",function(){stop();n=0;draw()});draw();return {stop:stop}}},
+ {short:"Result",title:"Stop token, detokenize, deliver",desc:"Stops at the end token.",shape:"text",render:function(el){el.innerHTML='<div class="outbox"><b>Summary:</b> Customer reports two unauthorised overdraft fees.</div>'}}
+];
+Player($("#gptp"),gptStages,true);
+
+/* full architecture diagram */
+(function(){
+var B={e_in:[40,748,300,42,'Input: "Why was I charged a fee?"',"io"],e_tok:[40,696,300,36,"Tokenizer",""],e_emb:[40,646,300,36,"Input embedding",""],e_pe:[40,596,300,36,"+ Positional encoding",""],
+ e_mha:[40,524,300,42,"Multi-head self-attention","att"],e_an1:[40,488,300,26,"Add and Norm","norm"],e_ff:[40,432,300,42,"Feed-forward network",""],e_an2:[40,396,300,26,"Add and Norm","norm"],
+ e_out:[40,306,300,42,"Encoder output (context vectors)","io"],b_head:[40,236,300,42,"[CLS] vector → classifier head","res"],b_res:[40,166,300,42,"Label: Fees and charges (0.85)","res"],
+ d_in:[420,748,300,42,"Outputs so far (shifted right)","io"],d_tok:[420,696,300,36,"Tokenizer",""],d_emb:[420,646,300,36,"Output embedding",""],d_pe:[420,596,300,36,"+ Positional encoding",""],
+ d_mmha:[420,524,300,42,"Masked multi-head self-attention","matt"],d_an1:[420,490,300,24,"Add and Norm","norm"],d_x:[420,436,300,42,"Cross-attention (reads encoder)","xatt"],d_an2:[420,402,300,24,"Add and Norm","norm"],
+ d_ff:[420,348,300,42,"Feed-forward network",""],d_an3:[420,314,300,24,"Add and Norm","norm"],d_lin:[420,236,300,38,"Linear (scores for every token)",""],d_sm:[420,184,300,38,"Softmax",""],d_prob:[420,124,300,42,"Output probabilities → next token","res"]};
+var EV=[["e_tok","e_in"],["e_emb","e_tok"],["e_pe","e_emb"],["e_mha","e_pe"],["e_an1","e_mha"],["e_ff","e_an1"],["e_an2","e_ff"],["e_out","e_an2"],["b_head","e_out"],["b_res","b_head"],
+ ["d_tok","d_in"],["d_emb","d_tok"],["d_pe","d_emb"],["d_mmha","d_pe"],["d_an1","d_mmha"],["d_x","d_an1"],["d_an2","d_x"],["d_ff","d_an2"],["d_an3","d_ff"],["d_lin","d_an3"],["d_sm","d_lin"],["d_prob","d_sm"],["d_gen","d_prob"]];
+var s='<svg class="adsvg" viewBox="0 0 760 810" role="img" aria-label="Transformer architecture: encoder on the left, decoder on the right"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#45453f"/></marker></defs>';
+s+='<rect class="fr ef" x="26" y="382" width="328" height="196" rx="14"/><text class="fl ef" x="40" y="370" style="fill:var(--acc)">ENCODER BLOCK</text>';
+s+='<rect class="fr df" x="406" y="300" width="328" height="278" rx="14"/><text class="fl df" x="420" y="288" style="fill:var(--dec)">DECODER BLOCK</text>';
+s+='<g class="xn ef"><rect x="318" y="370" width="52" height="24" rx="12"/><text x="344" y="383">× N</text></g><g class="xn df"><rect x="698" y="288" width="52" height="24" rx="12"/><text x="724" y="301">× N</text></g>';
+function cx(b){return b[0]+b[2]/2}
+EV.forEach(function(e){var to=e[0]==="d_gen"?[420,40,300,64]:B[e[0]],fr=B[e[1]];s+='<path class="ar '+(e[0][0]==="b"?"bx":e[0][0])+'" id="ar_'+e[0]+'" d="M'+cx(fr)+" "+fr[1]+" V"+(to[1]+to[3]+2)+'"/>'});
+s+='<path class="ar xa" id="ar_x" d="M340 327 C 388 327 372 457 418 457"/><path class="ar la" id="ar_loop" d="M720 72 H748 V769 H724"/>';
+Object.keys(B).forEach(function(k){var b=B[k];s+='<g class="blk '+b[5]+'" id="'+k+'" data-k="'+k+'"><rect x="'+b[0]+'" y="'+b[1]+'" width="'+b[2]+'" height="'+b[3]+'" rx="9"/><text x="'+cx(b)+'" y="'+(b[1]+b[3]/2+1)+'">'+esc(b[4])+"</text></g>"});
+s+='<g class="blk" id="d_gen" data-k="d_gen"><rect x="420" y="40" width="300" height="64" rx="9" style="fill:#fbfbfa;stroke-dasharray:5 4"/><text x="570" y="58" style="font-size:12px;fill:#6b6b68;letter-spacing:1px">GENERATED SO FAR</text><text id="adgen" x="570" y="84" style="font-family:IBM Plex Mono,monospace;font-size:14px;fill:var(--dec)"></text></g>';
+s+='<circle id="addot" r="10" cx="0" cy="0" fill="#e0a100" stroke="#fff" stroke-width="3"/></svg>';
+$("#adsvgbox").innerHTML=s;
+function chips(a,sp){return '<div class="toks">'+a.map(function(t){var c=/^\[|^</.test(t)?" sp":(/^##/.test(t)?" sub":"");return '<span class="tok'+c+'">'+esc(t)+"<i>"+(t==="[CLS]"?101:t==="[SEP]"?102:(hash(t+(sp||""))%(sp?50000:29500)+(sp?0:1000)))+"</i></span>"}).join("")+"</div>"}
+function mini(items,cls){return '<div class="bars">'+barsHTML(items,cls)+"</div>"}
+var S={full:[
+ {d:"e_in",w:"e",t:"The question enters the encoder",p:"The whole question is read in one go.",sh:"1 string"},
+ {d:"e_tok",w:"e",t:"Split into tokens and IDs",p:"Each piece becomes an integer ID from the vocabulary."+chips(["why","was","i","charged","a","fee","?"]),sh:"7 IDs"},
+ {d:"e_emb",w:"e",t:"Look up an embedding for each token",p:"Each ID selects a row from a learned table. Similar words get similar vectors.",sh:"7 × 512 (d_model = 512 in the original paper)"},
+ {d:"e_pe",w:"e",t:"Add position information",p:"Attention has no sense of order, so a sine and cosine position pattern is added.",sh:"7 × 512"},
+ {d:"e_mha",w:"e",t:"Self-attention: every token sees every token",p:"Bidirectional: every token sees every token, before and after.",sh:"7 × 512"},
+ {d:"e_an1",w:"e",t:"Add and Norm",p:"Residual shortcut plus normalisation.",sh:"7 × 512"},
+ {d:"e_ff",w:"e",t:"Feed-forward network, per token",p:"Each token refined on its own: 512 → 2048 → 512.",sh:"7 × 512"},
+ {d:"e_an2",w:"e",t:"Add and Norm, then repeat × N",p:"One block done. Repeat × 6 (12 in BERT-base).",sh:"7 × 512, N times"},
+ {d:"e_out",w:"e",t:"Encoder output: one context vector per token",p:"Seven context vectors, computed once, passed to every decoder block.",sh:"7 × 512"},
+ {d:"d_in",w:"d",t:"Decoder starts with a start token",p:"Generation begins with only <code>&lt;start&gt;</code>.",sh:"1 token",g:""},
+ {d:"d_tok",l:["d_tok","d_emb"],w:"d",t:"Tokenize and embed the output so far",p:"Same process as the encoder side: IDs, then embedding vectors."+chips(["<start>"]),sh:"1 × 512"},
+ {d:"d_pe",w:"d",t:"Add position information",p:"Position 0 for the first output token, 1 for the next, and so on.",sh:"1 × 512"},
+ {d:"d_mmha",w:"d",t:"Masked self-attention: look only at the past",p:"Each output token sees only earlier tokens.",sh:"t × 512"},
+ {d:"d_an1",w:"d",t:"Add and Norm",p:"Residual shortcut plus normalisation, as in the encoder.",sh:"t × 512"},
+ {d:"d_x",l:["d_x","e_out"],a:["ar_x"],w:"d",t:"Cross-attention: the decoder reads the question",p:"<b>The bridge.</b> The decoder reads the question here (Q from decoder, K and V from encoder).",sh:"Q: t × 512 · K, V: 7 × 512"},
+ {d:"d_an2",w:"d",t:"Add and Norm",p:"Residual shortcut plus normalisation.",sh:"t × 512"},
+ {d:"d_ff",w:"d",t:"Feed-forward network, per token",p:"Same shape as the encoder's: 512 → 2048 → 512.",sh:"t × 512"},
+ {d:"d_an3",w:"d",t:"Add and Norm, then repeat × N",p:"One block done. Repeat × 6.",sh:"t × 512, N times"},
+ {d:"d_lin",w:"d",t:"Linear layer: a score for every token",p:"The last vector becomes a score for every vocabulary token.",sh:"512 → 37,000"},
+ {d:"d_sm",w:"d",t:"Softmax: scores become probabilities",p:mini([["You",.58],["An",.19],["The",.11],["This",.07],["A",.03]],"d"),sh:"37,000 probabilities summing to 1"},
+ {d:"d_prob",w:"d",t:"Pick the next token",p:"Greedy decoding takes the top one: <b>\"You\"</b>. (Sampling with temperature would sometimes pick another.)",sh:"1 token",g:"You"},
+ {d:"d_gen",l:["d_gen","d_in"],a:["ar_loop"],w:"d",t:"Append it and loop",p:"\"You\" is fed back in at the bottom of the decoder and the whole decoder runs again for the next token.",sh:"+1 token per loop",anim:["You","used","an","unarranged","overdraft,","so","a","fee","applied."]},
+ {d:"d_gen",w:"h",t:"End token: the answer is complete",p:'<div class="outbox"><b>Answer:</b> You used an unarranged overdraft, so a fee applied.</div><p style="margin-top:10px">Generation stops when the model outputs <code>&lt;end&gt;</code> (or hits a length limit). Encoder ran once; decoder ran once per output token.</p>',sh:"text",g:"…a fee applied. <end>"}],
+bert:[
+ {d:"e_in",w:"e",t:"BERT uses only the encoder",p:"Encoder only; the decoder is dimmed.",sh:"1 string"},
+ {d:"e_tok",w:"e",t:"WordPiece tokens",p:chips(["[CLS]","why","was","i","charged","a","fee","?","[SEP]"]),sh:"9 IDs"},
+ {d:"e_emb",w:"e",t:"Token + segment embedding",p:"BERT adds a <b>segment</b> embedding (sentence A or B) on top of the token embedding.",sh:"9 × 768"},
+ {d:"e_pe",w:"e",t:"Learned position embedding",p:"BERT learns its position vectors rather than using fixed sine waves; same purpose.",sh:"9 × 768"},
+ {d:"e_mha",w:"e",t:"Bidirectional self-attention",p:"Every token sees the whole sentence, left and right.",sh:"9 × 768"},
+ {d:"e_an1",w:"e",t:"Add and Norm",p:"Residual shortcut plus normalisation.",sh:"9 × 768"},
+ {d:"e_ff",w:"e",t:"Feed-forward network",p:"768 → 3072 → 768 per token.",sh:"9 × 768"},
+ {d:"e_an2",w:"e",t:"Repeat × 12 layers",p:"BERT-base stacks 12 encoder blocks (BERT-large: 24).",sh:"9 × 768, 12 times"},
+ {d:"e_out",w:"e",t:"Contextual vectors out",p:"One vector per token. <code>[CLS]</code> summarises the text.",sh:"9 × 768"},
+ {d:"b_head",w:"h",t:"Task head on [CLS]",p:"A small fine-tuned layer maps 768 numbers to 5 category scores, then softmax."+mini([["Fees and charges",.85],["Fraud",.07],["General service",.04],["Mortgages",.02],["Card services",.02]]),sh:"768 → 5"},
+ {d:"b_res",w:"h",t:"Result in a single pass",p:'<div class="outbox"><b>Fees and charges</b> (0.85) → route to the Fees team.</div><p style="margin-top:10px">One forward pass, no generation loop: fast and cheap, ideal for classification, extraction and search embeddings.</p>',sh:"label"}],
+gpt:[
+ {d:"d_in",w:"d",t:"GPT uses only the decoder",p:"Decoder only. The prompt goes straight in.",sh:"1 string",g:""},
+ {d:"d_tok",w:"d",t:"Byte-pair tokens",p:chips(["Why","␣was","␣I","␣charged","␣a","␣fee","?","␣Answer",":"],"g"),sh:"9 IDs"},
+ {d:"d_emb",w:"d",t:"Token embedding",p:"No segment embedding; the prompt is one continuous sequence.",sh:"9 × d"},
+ {d:"d_pe",w:"d",t:"Position information",p:"Adds word order.",sh:"9 × d"},
+ {d:"d_mmha",w:"d",t:"Masked (causal) self-attention",p:"Each token sees only itself and earlier tokens.",sh:"9 × d"},
+ {d:"d_an1",w:"d",t:"Add and Norm",p:"Residual shortcut plus normalisation.",sh:"9 × d"},
+ {d:"d_ff",w:"d",t:"Feed-forward network",p:"d → 4d → d per token.",sh:"9 × d"},
+ {d:"d_an3",w:"d",t:"Repeat × N",p:"12 blocks in GPT-2 small; around 96 in GPT-3 sized models.",sh:"9 × d, N times"},
+ {d:"d_lin",w:"d",t:"Linear: score every vocabulary token",p:"Only the final position (\":\") is used. Its vector becomes 50,257 scores.",sh:"d → 50,257"},
+ {d:"d_sm",w:"d",t:"Softmax",p:mini([["␣You",.62],["␣An",.14],["␣The",.10],["␣This",.08],["␣Because",.04]],"d"),sh:"50,257 probabilities"},
+ {d:"d_prob",w:"d",t:"Pick the next token",p:"\"␣You\" wins.",sh:"1 token",g:"You"},
+ {d:"d_gen",l:["d_gen","d_in"],a:["ar_loop"],w:"d",t:"Append and loop (with a KV cache)",p:"The new token joins the input and the decoder runs again.",sh:"+1 token per loop",anim:["You","used","an","unarranged","overdraft,","so","a","fee","applied."]},
+ {d:"d_gen",w:"h",t:"End-of-text token: done",p:'<div class="outbox"><b>Answer:</b> You used an unarranged overdraft, so a fee applied.</div><p style="margin-top:10px">Same final steps as the full transformer, but the question was read by the decoder itself instead of a separate encoder.</p>',sh:"text",g:"…a fee applied. <|endoftext|>"}]};
+var mode="full",cur=0,play=null,anim=null;
+var off={full:[],bert:["d_"],gpt:["e_"]};
+function applyMode(){$$("#adsvgbox .blk").forEach(function(g){var k=g.id;var o=off[mode].some(function(p){return k.indexOf(p)===0});if(mode==="gpt"&&(k==="d_x"||k==="d_an2"))o=true;g.classList.toggle("off",o);g.classList.toggle("hide",k[0]==="b"&&mode!=="bert")});
+  $$("#adsvgbox .ar").forEach(function(a){var kd=a.getAttribute("class").split(" ")[1];var o=(mode==="bert"&&["d","la","xa"].indexOf(kd)>-1)||(mode==="gpt"&&["e","xa"].indexOf(kd)>-1);a.classList.toggle("off",o);a.classList.toggle("hide",kd==="bx"&&mode!=="bert")});
+  if(mode==="gpt"){$("#ar_d_x").setAttribute("d","M570 490 V392")}else{$("#ar_d_x").setAttribute("d","M570 490 V480")}
+  $("#ar_d_an2").classList.toggle("hide",mode==="gpt");
+  $$("#adsvgbox .ef").forEach(function(e){e.classList.toggle("off",mode==="gpt")});$$("#adsvgbox .df").forEach(function(e){e.classList.toggle("off",mode==="bert")});
+  $("#d_in text").textContent=mode==="gpt"?"Input: prompt + tokens so far":"Outputs so far (shifted right)";
+  $("#e_in text").textContent=mode==="bert"?"[CLS] Why was I charged a fee? [SEP]":'Input: "Why was I charged a fee?"'}
+function setGen(t){$("#adgen").textContent=t.length>34?"…"+t.slice(-33):t}
+function show(i){if(anim){clearInterval(anim);anim=null}var st=S[mode];cur=Math.max(0,Math.min(st.length-1,i));var x=st[cur];
+  $$("#adsvgbox .lit").forEach(function(e){e.classList.remove("lit")});
+  (x.l||[x.d]).forEach(function(k){var e=document.getElementById(k);if(e)e.classList.add("lit")});
+  (x.a||["ar_"+x.d]).forEach(function(k){var e=document.getElementById(k);if(e)e.classList.add("lit")});
+  var b=x.d==="d_gen"?[420,40,300,64]:B[x.d];$("#addot").style.transform="translate("+(b[0]+b[2]-14)+"px,"+(b[1]+b[3]/2)+"px)";
+  var g="";for(var k=0;k<=cur;k++){if(st[k].g!=null)g=st[k].g}setGen(g);
+  if(x.anim){var n=1;setGen(x.anim[0]);anim=setInterval(function(){n++;setGen(x.anim.slice(0,n).join(" "));if(n>=x.anim.length){clearInterval(anim);anim=null}},420)}
+  var wl={e:"Encoder",d:"Decoder",h:"Output"}[x.w];
+  $("#adcap").innerHTML='<div class="num">Step '+(cur+1)+" of "+st.length+'</div><span class="where '+x.w+'">'+wl+"</span><h4>"+esc(x.t)+"</h4><p>"+x.p+'</p><div class="small"><b>Data shape:</b> <span class="shape">'+esc(x.sh)+'</span></div><div class="adprog"><span style="width:'+((cur+1)/st.length*100)+'%;background:'+(x.w==="d"?"var(--dec)":x.w==="h"?"var(--ok)":"var(--acc)")+'"></span></div>';
+  $("#adprev").disabled=cur===0;$("#adnext").disabled=cur===st.length-1}
+function stop(){if(play){clearInterval(play);play=null;$("#adplay").textContent="▶ Play"}}
+$("#adplay").addEventListener("click",function(){if(play){stop();return}if(cur>=S[mode].length-1)show(0);$("#adplay").textContent="❚❚ Pause";play=setInterval(function(){var x=S[mode][cur];if(cur>=S[mode].length-1){stop();return}show(cur+1)},2200)});
+$("#adnext").addEventListener("click",function(){stop();show(cur+1)});$("#adprev").addEventListener("click",function(){stop();show(cur-1)});$("#adreset").addEventListener("click",function(){stop();show(0)});
+$$("#admode button").forEach(function(bt){bt.addEventListener("click",function(){stop();$$("#admode button").forEach(function(z){z.classList.remove("on")});bt.classList.add("on");mode=bt.dataset.m;applyMode();show(0)})});
+$$("#adsvgbox .blk").forEach(function(g){g.addEventListener("click",function(){var st=S[mode];for(var k=0;k<st.length;k++){if(st[k].d===g.id||(st[k].l||[]).indexOf(g.id)>-1){stop();show(k);return}}})});
+applyMode();show(0);
+})();
+
+/* quiz */
+var Q=[["A model must tag each incoming complaint with one of 8 categories, millions per day, cheaply. Best fit?",["Encoder (BERT-style) classifier","Decoder (GPT-style) generator","Encoder-decoder translator"],0,"One forward pass, small model, label out: classic encoder job."],
+ ["Why can GPT not use a bidirectional attention mask?",["It would be too slow","During generation the future tokens do not exist yet, so training must not let it peek","BERT owns the patent"],1,"The causal mask makes training match how generation works: left to right."],
+ ["In BERT classification, which vector feeds the classifier head?",["The last token's vector","The [CLS] token's final vector","The average of the embeddings before layer 1"],1,"[CLS] attends to everything and is fine-tuned to summarise the sequence."],
+ ["GPT writes a 200-token reply. Roughly how many forward passes of the decoder stack?",["1","About 200, one per new token (with a KV cache)","About 50,257, one per vocabulary entry"],1,"Each output token needs one pass; the KV cache avoids recomputing earlier positions."]];
+$("#quiz").innerHTML=Q.map(function(q,i){return '<div class="q" data-i="'+i+'"><p>'+(i+1)+". "+esc(q[0])+'</p><div class="opts">'+q[1].map(function(o,k){return '<button data-k="'+k+'">'+esc(o)+"</button>"}).join("")+'</div><div class="fb">'+esc(q[3])+"</div></div>"}).join("");
+$$("#quiz .q").forEach(function(qe){var q=Q[+qe.dataset.i];$$("button",qe).forEach(function(b){b.addEventListener("click",function(){$$("button",qe).forEach(function(x){x.classList.remove("right","wrong")});b.classList.add(+b.dataset.k===q[2]?"right":"wrong");$$("button",qe)[q[2]].classList.add("right");qe.classList.add("ans")})})});
+})();
+</script>
+</body>
+</html>
